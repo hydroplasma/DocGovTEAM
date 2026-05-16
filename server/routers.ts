@@ -11,6 +11,7 @@ import { exec } from "child_process";
 import { promisify } from "util";
 import path from "path";
 import fs from "fs";
+import { validateTemplate, validateDocument, getValidationScoreLabel } from "./validate";
 
 const execAsync = promisify(exec);
 
@@ -490,6 +491,39 @@ export const appRouter = router({
           userId: ctx.user.id,
           limit: input.limit,
         });
+      }),
+  }),
+
+  // Validation Module
+  validation: router({
+    validateTemplate: protectedProcedure
+      .input(
+        z.object({
+          content: z.string(),
+          name: z.string(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const result = validateTemplate(input.content, input.name);
+        return {
+          ...result,
+          scoreLabel: getValidationScoreLabel(result.score),
+        };
+      }),
+
+    validateDocument: protectedProcedure
+      .input(
+        z.object({
+          content: z.string(),
+          documentType: z.string(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const result = validateDocument(input.content, input.documentType);
+        return {
+          ...result,
+          scoreLabel: getValidationScoreLabel(result.score),
+        };
       }),
   }),
 
